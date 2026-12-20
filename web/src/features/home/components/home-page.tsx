@@ -109,7 +109,7 @@ export function HomePage() {
         </header>
         <div>
           <p>{m.home_research_body()}</p>
-          <ul className="home-research-links" role="list">
+          <ul className="project-link-list" role="list">
             <li>
               <Link
                 to="/projects/$slug/"

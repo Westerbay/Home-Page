@@ -4,6 +4,16 @@ import en from "../../../packages/i18n/messages/en.json" with { type: "json" }
 
 test.use({ viewport: { width: 1440, height: 1000 } })
 
+const catalogueOrder = [
+  "Booster Break",
+  "Eyefox Puzzle",
+  "PINNacle",
+  "React Feedback",
+  "SpellWar",
+  "StyleGAN & Cheap DiT",
+  "The Algorithmic Beauty of Plants",
+]
+
 test("mobile navigation and language links remain usable without JavaScript", async ({
   browser,
   baseURL,
@@ -65,14 +75,6 @@ for (const [locale, messages] of [
     await navigation
       .getByRole("link", { name: messages.projects, exact: true })
       .click()
-    const catalogueOrder = [
-      "Booster Break",
-      "Eyefox Puzzle",
-      "PINNacle",
-      "SpellWar",
-      "StyleGAN & Cheap DiT",
-      "The Algorithmic Beauty of Plants",
-    ]
     await expect(navigation.locator(".project-nav-branch > li > a")).toHaveText(
       catalogueOrder
     )
@@ -107,6 +109,52 @@ for (const [locale, messages] of [
     )
   })
 
+  test(`tools filter groups the feedback demo with the other repositories: ${locale || "fr"}`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(`${locale}projects/`)
+    const directory = page.locator(".project-directory")
+    const repositories = directory.locator('a[href^="https://github.com/"]')
+    await expect(repositories).toHaveCount(3)
+    await page
+      .getByRole("button", { name: messages.games, exact: true })
+      .click()
+    await expect(repositories).toHaveCount(0)
+    await page
+      .getByRole("button", { name: messages.tools, exact: true })
+      .click()
+    await expect(repositories).toHaveCount(3)
+    expect(
+      await repositories.evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href"))
+      )
+    ).toEqual([
+      "https://github.com/Westerbay/agent-skills",
+      "https://github.com/Westerbay/Cloudflare-RAG",
+      "https://github.com/Westerbay/WebApp-Template",
+    ])
+    await expect(directory.locator(".project-card")).toHaveCount(1)
+    await directory.getByRole("link", { name: /React Feedback/ }).click()
+    await expect(page).toHaveURL(
+      new URL(`${locale}projects/react-feedback/`, baseURL).href
+    )
+    await expect(
+      page.getByRole("link", { name: messages.view_npm })
+    ).toHaveAttribute(
+      "href",
+      "https://www.npmjs.com/package/@westerbay/react-feedback"
+    )
+    await expect(
+      page
+        .locator(".project-links")
+        .getByRole("link", { name: /React Feedback/ })
+    ).toHaveAttribute(
+      "href",
+      "https://westerbay.github.io/Feedbacks-React-Tool/"
+    )
+  })
+
   test(`project navigation expands on details or when it fits and preserves locale and active page: ${locale || "fr"}`, async ({
     page,
     baseURL,
@@ -117,7 +165,7 @@ for (const [locale, messages] of [
       name: messages.navigation,
     })
     const projectLinks = navigation.locator(".project-nav-branch > li > a")
-    await expect(projectLinks).toHaveCount(6)
+    await expect(projectLinks).toHaveCount(catalogueOrder.length)
     for (const link of await projectLinks.all())
       await expect(link).toBeVisible()
     const catalogueHrefs = await page
@@ -135,7 +183,7 @@ for (const [locale, messages] of [
     )
     await expect(currentPage).toHaveCount(1)
     await expect(currentPage).toHaveText("Eyefox Puzzle")
-    await expect(projectLinks).toHaveCount(6)
+    await expect(projectLinks).toHaveCount(catalogueOrder.length)
     expect(
       await projectLinks.evaluateAll((links) =>
         links.map((link) => link.getAttribute("href"))
@@ -282,7 +330,7 @@ for (const [locale, messages] of [
       const projectLinks = desktopNavigation.locator(
         ".project-nav-branch > li > a"
       )
-      await expect(projectLinks).toHaveCount(6)
+      await expect(projectLinks).toHaveCount(catalogueOrder.length)
       for (const link of await projectLinks.all())
         await expect(link).toBeVisible()
       await expect(

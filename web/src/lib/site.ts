@@ -13,6 +13,7 @@ export const publicPagePaths = [
   "/projects/plants/",
   "/projects/eyefox/",
   "/projects/pinnacle/",
+  "/projects/react-feedback/",
   "/projects/stylegan-cheap-dit/",
   "/about/",
   "/contact/",

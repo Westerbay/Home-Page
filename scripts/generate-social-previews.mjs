@@ -18,6 +18,11 @@ const dataUrl = async (path, mime) =>
 const previews = [
   { slug: "booster-break", images: ["booster-break/foil.webp"] },
   {
+    slug: "react-feedback",
+    images: ["react-feedback/widget-preview.webp"],
+    kind: "contained",
+  },
+  {
     slug: "spellwar",
     images: ["spellwar/gravity-transition-poster.webp"],
     kind: "contained",

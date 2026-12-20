@@ -88,6 +88,17 @@ export function ProjectPage({ slug }: { slug: string }) {
                   <ArrowUpRight size={17} />
                 </a>
               )}
+              {project.npm && (
+                <a
+                  href={project.npm}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="action text-action"
+                >
+                  {m.view_npm()}
+                  <ArrowUpRight size={17} />
+                </a>
+              )}
             </div>
           </aside>
           <div>

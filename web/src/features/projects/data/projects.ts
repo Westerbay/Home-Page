@@ -1,15 +1,24 @@
 import { z } from "zod"
 import * as m from "@workspace/i18n/messages"
+import { GUIDE_PROJECT } from "../../guide/project"
+
+export const projectCategories = [
+  "games",
+  "generative",
+  "engineering",
+  "tools",
+] as const
 
 const projectSchema = z.object({
   slug: z.string(),
   title: z.string(),
   origin: z.enum(["academic", "personal"]),
-  category: z.enum(["games", "generative", "engineering"]),
+  category: z.enum(projectCategories),
   image: z.string(),
   imageCaption: z.string().optional(),
   repository: z.url(),
   demo: z.url().optional(),
+  npm: z.url().optional(),
   tags: z.array(z.string()),
   summary: z.string(),
   detail: z.string(),
@@ -44,6 +53,22 @@ export function getProjects(): Project[] {
       detail: m.booster_detail(),
       focus: m.booster_focus(),
       focusTitle: m.booster_focus_title(),
+    },
+    {
+      slug: "react-feedback",
+      origin: "personal",
+      title: "React Feedback",
+      category: "tools",
+      image: "assets/react-feedback/widget-preview.webp",
+      imageCaption: m.feedback_preview_caption(),
+      repository: "https://github.com/Westerbay/Feedbacks-React-Tool",
+      demo: "https://westerbay.github.io/Feedbacks-React-Tool/",
+      npm: "https://www.npmjs.com/package/@westerbay/react-feedback",
+      tags: ["React", "TypeScript"],
+      summary: m.feedback_summary(),
+      detail: m.feedback_detail(),
+      focusTitle: m.feedback_focus_title(),
+      focus: m.feedback_focus(),
     },
     {
       slug: "spellwar",
@@ -124,11 +149,28 @@ export function getProjects(): Project[] {
   )
 }
 
+export function getToolRepositories() {
+  return [
+    {
+      title: "Agent Skills",
+      repositoryUrl: "https://github.com/Westerbay/agent-skills",
+      summary: m.agent_skills_summary(),
+    },
+    { ...GUIDE_PROJECT, summary: m.cloudflare_rag_summary() },
+    {
+      title: "WebApp Template",
+      repositoryUrl: "https://github.com/Westerbay/WebApp-Template",
+      summary: m.webapp_template_summary(),
+    },
+  ]
+}
+
 export const categoryName = (category: Project["category"]) =>
   ({
     games: m.games(),
     generative: m.generative(),
     engineering: m.engineering(),
+    tools: m.tools(),
   })[category]
 
 export const projectOriginName = (origin: Project["origin"]) =>

@@ -12,6 +12,9 @@ def main():
     manifest = {}
     images = [
         ("booster-break/packs.webp", "booster-break/packs.webp"),
+        ("react-feedback/widget-preview.webp", "react-feedback/widget-preview.webp"),
+        ("react-feedback/form.webp", "react-feedback/form.webp"),
+        ("react-feedback/report.webp", "react-feedback/report.webp"),
         ("spellwar/gameplay.webp", "spellwar/gameplay.webp"),
         ("spellwar/gravity-transition-poster.webp", "spellwar/gravity-transition-poster.webp"),
         ("pinnacle/cover.webp", "pinnacle/cover.webp"),

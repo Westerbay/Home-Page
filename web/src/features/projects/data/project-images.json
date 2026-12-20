@@ -17,6 +17,60 @@
       }
     ]
   },
+  "assets/react-feedback/widget-preview.webp": {
+    "width": 1120,
+    "height": 500,
+    "sources": [
+      {
+        "src": "assets/react-feedback/widget-preview-480.webp",
+        "width": 480
+      },
+      {
+        "src": "assets/react-feedback/widget-preview-800.webp",
+        "width": 800
+      },
+      {
+        "src": "assets/react-feedback/widget-preview.webp",
+        "width": 1120
+      }
+    ]
+  },
+  "assets/react-feedback/form.webp": {
+    "width": 1280,
+    "height": 613,
+    "sources": [
+      {
+        "src": "assets/react-feedback/form-480.webp",
+        "width": 480
+      },
+      {
+        "src": "assets/react-feedback/form-800.webp",
+        "width": 800
+      },
+      {
+        "src": "assets/react-feedback/form.webp",
+        "width": 1280
+      }
+    ]
+  },
+  "assets/react-feedback/report.webp": {
+    "width": 1280,
+    "height": 613,
+    "sources": [
+      {
+        "src": "assets/react-feedback/report-480.webp",
+        "width": 480
+      },
+      {
+        "src": "assets/react-feedback/report-800.webp",
+        "width": 800
+      },
+      {
+        "src": "assets/react-feedback/report.webp",
+        "width": 1280
+      }
+    ]
+  },
   "assets/spellwar/gameplay.webp": {
     "width": 1920,
     "height": 1080,

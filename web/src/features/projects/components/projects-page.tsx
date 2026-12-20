@@ -1,6 +1,12 @@
 import * as m from "@workspace/i18n/messages"
+import { ArrowUpRight } from "lucide-react"
 import { useState } from "react"
-import { getProjects, categoryName } from "../data/projects"
+import {
+  getProjects,
+  getToolRepositories,
+  categoryName,
+  projectCategories,
+} from "../data/projects"
 import type { Project } from "../data/projects"
 import { ProjectCard } from "./project-card"
 
@@ -21,18 +27,16 @@ export function ProjectsPage() {
       </header>
       <fieldset className="project-filters">
         <legend className="sr-only">{m.projects()}</legend>
-        {(["all", "games", "generative", "engineering"] as const).map(
-          (item) => (
-            <button
-              type="button"
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-              key={item}
-            >
-              {item === "all" ? m.all() : categoryName(item)}
-            </button>
-          )
-        )}
+        {(["all", ...projectCategories] as const).map((item) => (
+          <button
+            type="button"
+            aria-pressed={category === item}
+            onClick={() => setCategory(item)}
+            key={item}
+          >
+            {item === "all" ? m.all() : categoryName(item)}
+          </button>
+        ))}
       </fieldset>
       <ul className="project-directory" role="list" aria-live="polite">
         {projects.map((project, index) => (
@@ -46,6 +50,27 @@ export function ProjectsPage() {
             />
           </li>
         ))}
+        {(category === "all" || category === "tools") && (
+          <li className="project-repositories">
+            <h2 className="eyebrow">{m.other_tools()}</h2>
+            <ul className="project-link-list" role="list">
+              {getToolRepositories().map(
+                ({ title, repositoryUrl, summary }) => (
+                  <li key={repositoryUrl}>
+                    <a href={repositoryUrl} target="_blank" rel="noreferrer">
+                      <span>
+                        <strong>{title}</strong>
+                        <span>{summary}</span>
+                      </span>
+                      <ArrowUpRight size={22} aria-hidden="true" />
+                      <span className="sr-only">{m.external()}</span>
+                    </a>
+                  </li>
+                )
+              )}
+            </ul>
+          </li>
+        )}
       </ul>
     </section>
   )
