@@ -59,7 +59,7 @@ test("navigation, language switch and direct reload preserve the project", async
     "Booster Break"
   )
   await page.getByRole("link", { name: "Back to projects" }).click()
-  await expect(page.locator(".project-card")).toHaveCount(6)
+  await expect(page.locator(".project-card")).toHaveCount(7)
   expect(errors).toEqual([])
 })
 

@@ -14,6 +14,15 @@ for (const locale of [
       "Product & Software Engineer"
     )
     await expect(journey.getByText(/^Galadrim ·/)).toBeVisible()
+    for (const [client, site] of [
+      ["Sonis", "https://www.sonis.fr/activites-digitales"],
+      ["Kimialys", "https://www.kimialys.com/"],
+      ["CNP Assurances", "https://www.cnp.fr/"],
+    ]) {
+      await expect(
+        journey.getByRole("link", { name: new RegExp(`^${client} `) })
+      ).toHaveAttribute("href", site)
+    }
     const links = journey.locator(".journey-projects a:not(.journey-source)")
     await expect(links).toHaveCount(5)
     for (const link of await links.all()) {

@@ -82,6 +82,21 @@ The sandbox is visual only and does not add cards to a collection. Its random
 draw cannot reproduce identical cards. Keep account data and personal collections
 out of replacement captures. The generated arena is separate artwork.
 
+### React Feedback
+
+`react-feedback/widget-preview.webp` is the unchanged 1120 × 500
+[upstream preview](https://github.com/Westerbay/Feedbacks-React-Tool/blob/main/docs/images/widget-preview.webp).
+The package licence does not establish a separate licence for the photograph.
+
+The other two images are lossless WebP captures of the
+[public demo](https://westerbay.github.io/Feedbacks-React-Tool/) in Chromium at
+1280 × 920, using the default form values. Use the same 1280 × 613 viewport
+area for both captures so the frames and captions align. Follow **Try the form**,
+enable feedback mode and select **Open summary**. Type `Could we call this “Preview scenario”?`
+and centre the capture vertically on **Test form** (`form.webp`).
+Press Enter and capture **Your feedback** (`report.webp`).
+This example stays in the demo tab. No client data or screens are included.
+
 ### The Algorithmic Beauty of Plants
 
 The [upstream renderer](https://github.com/Westerbay/The-Algorithmic-Beauty-of-Plants)
@@ -187,11 +202,10 @@ The navigation's binding crease is hidden by CSS framing, not an edited source.
   derives 480/800/1280 px WebP candidates and project-images.json, without
   upscaling or cropping. It uses Lanczos, quality 92, method 6, and checks alpha.
 - [generate-social-previews.mjs](../scripts/generate-social-previews.mjs) creates
-  six 1200 × 630 JPEGs at quality 90, copied to equivalent English paths. It uses
-  local authentic sources only: Booster foil, SpellWar poster, Plants render,
-  Eyefox Android screen, PINNacle ReLU figure and four saved DiT outputs.
-  Plants' transparent margins and DiT panels are cropped; Booster fills the frame.
-  SpellWar, Eyefox and PINNacle are contained. No text is baked into previews.
+  seven 1200 × 630 JPEGs at quality 90, copied to equivalent English paths.
+  The Booster foil fills the frame. The Plants render and four saved DiT outputs
+  are cropped. The React Feedback preview, SpellWar poster, Eyefox Android
+  screen and PINNacle ReLU figure are contained. No text is added to previews.
 - home/pinnacle.webp (600 × 338) and home/stylegan-cheap-dit.webp (600 × 301)
   are complete-cover Lanczos thumbnails, Pillow quality 88, method 6.
 - avatar.png (450 × 450) supplies general social previews; avatar-128.webp is

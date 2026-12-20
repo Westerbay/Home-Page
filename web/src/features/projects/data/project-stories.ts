@@ -2,6 +2,7 @@ import { getBoosterStory } from "./stories/booster-break"
 import { getEyefoxStory } from "./stories/eyefox"
 import { getPinnacleStory } from "./stories/pinnacle"
 import { getPlantsStory } from "./stories/plants"
+import { getFeedbackStory } from "./stories/react-feedback"
 import { getSpellwarStory } from "./stories/spellwar"
 
 interface ProjectStoryImage {
@@ -39,6 +40,8 @@ export function getProjectStory(slug: string): ProjectStorySection[] {
       return getPinnacleStory()
     case "plants":
       return getPlantsStory()
+    case "react-feedback":
+      return getFeedbackStory()
     case "spellwar":
       return getSpellwarStory()
     default:

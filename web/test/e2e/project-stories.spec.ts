@@ -1,6 +1,39 @@
 import { test, expect } from "@playwright/test"
 
-const projects = ["booster-break", "spellwar", "plants", "pinnacle", "eyefox"]
+const projects = [
+  "booster-break",
+  "spellwar",
+  "plants",
+  "pinnacle",
+  "eyefox",
+  "react-feedback",
+]
+
+test("React Feedback screenshots and captions align side by side", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("projects/react-feedback/")
+  const gallery = page.locator(".story-images")
+  await gallery.scrollIntoViewIfNeeded()
+  await expect(gallery.locator("img")).toHaveCount(2)
+  const [left, right] = await gallery
+    .locator("img")
+    .evaluateAll(async (images: HTMLImageElement[]) => {
+      await Promise.all(images.map((image) => image.decode()))
+      return images.map((image) => image.getBoundingClientRect())
+    })
+  expect(right.x).toBeGreaterThan(left.x)
+  expect(Math.abs(right.top - left.top)).toBeLessThan(1)
+  expect(Math.abs(right.bottom - left.bottom)).toBeLessThan(1)
+
+  const [leftCaption, rightCaption] = await gallery
+    .locator("figcaption")
+    .evaluateAll((captions) =>
+      captions.map((caption) => caption.getBoundingClientRect().top)
+    )
+  expect(Math.abs(rightCaption - leftCaption)).toBeLessThan(1)
+})
 
 for (const locale of ["", "en/"]) {
   test(`project stories are readable static pages with reachable media: ${locale || "fr"}`, async ({

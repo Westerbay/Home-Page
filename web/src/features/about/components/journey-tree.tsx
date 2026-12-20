@@ -23,6 +23,21 @@ export function JourneyTree() {
       ],
       examples: [
         {
+          name: "Sonis",
+          url: "https://www.sonis.fr/activites-digitales",
+          description: m.journey_work_sonis(),
+        },
+        {
+          name: "Kimialys",
+          url: "https://www.kimialys.com/",
+          description: m.journey_work_kimialys(),
+        },
+        {
+          name: "CNP Assurances",
+          url: "https://www.cnp.fr/",
+          description: m.journey_work_cnp(),
+        },
+        {
           name: "Autego",
           url: "https://autego.fr/",
           description: m.journey_work_autego(),
