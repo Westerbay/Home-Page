@@ -3,6 +3,7 @@ import type { ChatClientPersistence } from "@tanstack/ai-react"
 import {
   messageSchema,
   receiptSchema,
+  retryDeadline,
   sleepingSchema,
   SNAPSHOT_BYTES,
 } from "./protocol.ts"
@@ -289,7 +290,7 @@ export function createGuideSession(
     },
     begin(submittedDraft?: string) {
       if (!state.ready || state.pending) return null
-      if (state.sleeping && Date.now() < Date.parse(state.sleeping.retry_at))
+      if (state.sleeping && Date.now() < retryDeadline(state.sleeping))
         return null
       generation += 1
       cancelAnimation()

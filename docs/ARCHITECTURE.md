@@ -74,7 +74,9 @@ images are not rendered. Citation metadata is validated internally.
 Requests have a 30-second timeout, a 256 KiB stream limit and a 64 KiB event/JSON
 limit. Errors, cancellation and malformed or truncated responses discard the
 preview. There is no automatic retry or reconnect. A validated sleeping response
-disables sending until its retry time; waking does not make a request.
+disables sending until both the retry time and any confirmed daily quota reset
+have passed. Only confirmed quota pauses show a local date and time. A transient
+failure gives no recovery estimate. The visitor must retry manually.
 
 Bounded snapshots live in sessionStorage, scoped by deployment prefix. Interrupted
 requests are never replayed, and stopping or clearing invalidates late results.

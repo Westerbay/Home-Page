@@ -508,6 +508,30 @@ test("denied, corrupt and oversized storage falls back to memory without overwri
   }
 })
 
+test("a restored session respects both the quota reset and the retry delay", (context) => {
+  const now = Date.parse("2026-12-20T23:58:00Z")
+  context.mock.timers.enable({ apis: ["Date"], now })
+  for (const [retry, reset] of [
+    [60, 120],
+    [120, 60],
+  ]) {
+    const storage = memoryStorage()
+    const session = sessionWith(storage)
+    const operation = session.begin()
+    session.sleep(operation, {
+      ...sleeping,
+      retry_at: new Date(now + retry * 1000).toISOString(),
+      reset_at: new Date(now + reset * 1000).toISOString(),
+    })
+    session.finish(operation, false)
+    const restored = sessionWith(storage)
+    context.mock.timers.setTime(now + 61_000)
+    assert.equal(restored.begin(), null)
+    context.mock.timers.setTime(now + 120_000)
+    assert.notEqual(restored.begin(), null)
+  }
+})
+
 test("sleep presentation progresses once, survives clear, and restores hidden without replay", (context) => {
   context.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() })
   const storage = memoryStorage()
