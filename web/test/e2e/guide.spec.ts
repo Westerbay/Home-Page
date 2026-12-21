@@ -818,6 +818,49 @@ test("reload during an active request marks interruption without replay", async 
   expect(calls).toBe(1)
 })
 
+test.describe("daily quota in the visitor’s time zone", () => {
+  test.use({ timezoneId: "Europe/Paris" })
+
+  test("the guide waits for the confirmed reset across midnight and locale changes", async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date("2026-12-20T19:58:10Z") })
+    let calls = 0
+    await page.route(endpoint, async (route) => {
+      calls++
+      await route.fulfill({
+        status: 503,
+        json: {
+          status: "sleeping",
+          service: "workers_ai",
+          reason: "quota_exhausted",
+          retry_at: "2026-12-20T19:59:10Z",
+          reset_at: "2026-12-21T00:00:00Z",
+        },
+      })
+    })
+    await page.goto("./")
+    await page.getByRole("button", { name: fr.guide_open }).click()
+    await page.getByRole("textbox").fill("Question conservée")
+    await page.getByRole("textbox").press("Enter")
+    const notice = page.locator(".guide-sleep-notice")
+    await expect(notice).toContainText(/21 décembre.*01:00/)
+    await page.clock.fastForward(61_000)
+    await expect(
+      page.getByRole("button", { name: fr.guide_send, exact: true })
+    ).toBeDisabled()
+    await page.goto("en/guide/")
+    await expect(notice).toContainText(/December 21.*0?1:00 AM/)
+    await expect(page.getByRole("textbox")).toHaveValue("Question conservée")
+    const send = page.getByRole("button", { name: en.guide_send, exact: true })
+    await expect(send).toBeDisabled()
+    await page.clock.fastForward(4 * 60 * 60 * 1000 + 60_000)
+    await expect(send).toBeEnabled()
+    await expect(notice).toHaveText(en.guide_retry_ready)
+    expect(calls).toBe(1)
+  })
+})
+
 test("sleeping retains the question and survives clearing and reload; retry is manual", async ({
   page,
 }) => {
@@ -833,7 +876,7 @@ test("sleeping retains the question and survives clearing and reload; retry is m
           ? {
               status: "sleeping",
               service: "workers_ai",
-              reason: "quota_exhausted",
+              reason: "service_unavailable",
               retry_at: retryAt,
             }
           : answer,
@@ -842,7 +885,12 @@ test("sleeping retains the question and survives clearing and reload; retry is m
   await page.goto("guide/")
   await page.getByRole("textbox").fill("Question conservée")
   await page.getByRole("button", { name: "Envoyer", exact: true }).click()
-  await expect(page.getByText(/L’assistant se repose/)).toBeVisible()
+  await expect(page.locator(".guide-sleep-notice")).toHaveText(
+    fr.guide_sleeping
+  )
+  await expect(page.locator(".guide-sleep-notice")).not.toContainText(
+    /\d{1,2}:\d{2}/
+  )
   await expect(page.getByRole("textbox")).toHaveValue("Question conservée")
   await expect(
     page.getByRole("button", { name: "Envoyer", exact: true })

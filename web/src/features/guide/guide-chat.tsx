@@ -12,8 +12,8 @@ import { Button } from "@workspace/ui/components/button"
 import { ArrowUp, ArrowUpRight, Square, RotateCcw } from "lucide-react"
 import { useGuide } from "./guide-provider"
 import { GuideMessages } from "./guide-messages"
-import { QUESTION_LIMIT, textOf } from "./protocol"
-import type { GuideErrorCode } from "./protocol"
+import { QUESTION_LIMIT, retryDeadline, textOf } from "./protocol"
+import type { GuideErrorCode, Sleeping } from "./protocol"
 import { GUIDE_PROJECT } from "./project"
 
 const SCROLLBAR_IDLE_MS = 800
@@ -41,25 +41,40 @@ function focusComposer(node: HTMLTextAreaElement | null) {
 }
 
 // One local timeout unlocks manual retry; it never contacts the service.
-function useRetryReady(retryAt: string | undefined) {
+function useRetryReady(retryAt: number | undefined) {
   function snapshot() {
-    return !retryAt || Date.now() >= Date.parse(retryAt)
+    return !retryAt || Date.now() >= retryAt
   }
   function serverSnapshot() {
     return !retryAt
   }
   function subscribe(notify: () => void) {
     if (!retryAt) return () => {}
-    const delay = Math.max(0, Date.parse(retryAt) - Date.now())
+    const delay = Math.max(0, retryAt - Date.now())
     const timer = setTimeout(notify, Math.min(delay + 20, 2_147_483_647))
     return () => clearTimeout(timer)
   }
   return useSyncExternalStore(subscribe, snapshot, serverSnapshot)
 }
 
+function sleepNotice(sleeping: Sleeping, retryReady: boolean) {
+  if (retryReady) return m.guide_retry_ready()
+  if (sleeping.reason !== "quota_exhausted" || !sleeping.reset_at)
+    return m.guide_sleeping()
+  const date = new Intl.DateTimeFormat(getLocale(), {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(retryDeadline(sleeping))
+  return m.guide_quota_retry({ date })
+}
+
 export function GuideChat() {
   const { session, state, messages, ready, send, stop, clear } = useGuide()
-  const retryReady = useRetryReady(state.sleeping?.retry_at)
+  const retryReady = useRetryReady(
+    state.sleeping ? retryDeadline(state.sleeping) : undefined
+  )
   const canStart = ready && !state.pending && retryReady
   const canSend = canStart && Boolean(state.draft.trim())
   const followLatest = useRef(true)
@@ -107,12 +122,6 @@ export function GuideChat() {
     )
   })
   const error = state.error ? errorText(state.error) : null
-  const sleepingTime = state.sleeping
-    ? new Intl.DateTimeFormat(getLocale(), {
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(state.sleeping.retry_at))
-    : ""
   function changeDraft(event: ChangeEvent<HTMLTextAreaElement>) {
     session.setDraft(event.target.value)
   }
@@ -170,9 +179,7 @@ export function GuideChat() {
         )}
         {state.sleeping && (
           <p className="guide-notice guide-sleep-notice" role="status">
-            {retryReady
-              ? m.guide_retry_ready()
-              : m.guide_sleeping({ time: sleepingTime })}
+            {sleepNotice(state.sleeping, retryReady)}
           </p>
         )}
         {error && (

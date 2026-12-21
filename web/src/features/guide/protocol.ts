@@ -49,6 +49,15 @@ export const sleepingSchema = z.object({
   reset_at: z.iso.datetime().optional(),
 })
 export type Sleeping = z.infer<typeof sleepingSchema>
+
+// A probe can be allowed before a confirmed daily reset. Respect both deadlines.
+export function retryDeadline(sleeping: Sleeping) {
+  const retry = Date.parse(sleeping.retry_at)
+  return sleeping.reason === "quota_exhausted" && sleeping.reset_at
+    ? Math.max(retry, Date.parse(sleeping.reset_at))
+    : retry
+}
+
 export const streamDeltaSchema = z.object({ delta: z.string().min(1) })
 export const streamErrorSchema = z.object({
   code: z.enum(["response", "unavailable"]),
